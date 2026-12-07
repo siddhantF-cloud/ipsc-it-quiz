@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPSC IT Quiz 2026 - Preliminary Round</title>
+<script>
+/* ==== ORGANISER SETTING ====================================================
+   Paste the web app URL from Google Apps Script between the quotes.
+   It looks like https://script.google.com/macros/s/AKfy.../exec
+   ========================================================================== */
+const API_URL = "https://script.google.com/macros/s/AKfycbyB8mZgkAZjnt5s3LENUGTSOwok4mFxtBDgtcvFbuLScC9ItDDgqk2Kl7NL3nLmlMAI/exec";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#22252B;--panel:#2F343D;--panel2:#393F4A;--ink:#fff;--mute:#AEB6C2;--teal:#2EC4B6;--tealdk:#1E9E92;--red:#FF7A6B;--gold:#F6D365;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Calibri,Carlito,system-ui,sans-serif;overflow:hidden}
+h1,h2,.serif{font-family:"EB Garamond",Garamond,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:flex}
+.btn{background:var(--teal);color:#13262A;font-weight:700;padding:13px 26px;border-radius:var(--r);min-height:48px}
+.btn:hover{background:#45D3C6}
+.btn:disabled{opacity:.5;cursor:default}
+.ghost{background:var(--panel2);color:var(--ink);font-weight:600;padding:12px 22px;border-radius:var(--r);min-height:46px}
+.ghost:hover{background:#454C59}
+.err{color:var(--red);min-height:1.5em;margin:10px 0 0;font-weight:600}
+.noselect{-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* registration */
+#reg{overflow:auto;justify-content:center;align-items:flex-start;padding:clamp(18px,4vh,48px) 18px}
+.regwrap{width:min(1080px,100%);display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.brand{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1}
+.brand img{height:64px}
+.brand .mid{text-align:center}
+.brand h1{font-size:clamp(30px,4vw,46px)}
+.brand p{margin:4px 0 0;color:var(--teal);font-weight:600;letter-spacing:.02em}
+.card{background:var(--panel);border:1.5px solid var(--teal);border-radius:16px;padding:26px}
+.card h2{font-size:26px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1.5px solid #4B5260;background:#262A31;color:var(--ink)}
+input[type=text]:focus{border-color:var(--teal);outline:0}
+.rules{display:grid;gap:12px}
+.sec{background:var(--panel2);border-radius:var(--r);padding:14px 16px}
+.sec b{color:var(--teal)}
+.sec p{margin:4px 0 0;color:#DCE1E8;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.regwrap{grid-template-columns:1fr}.brand img{height:44px}}
+
+/* quiz */
+#quiz{flex-direction:column}
+.top{display:flex;align-items:center;gap:18px;padding:12px 22px;background:#1B1E23;border-bottom:1px solid #3A404B}
+.top .t{font-size:24px}
+.top .team{color:var(--mute);font-size:14px;line-height:1.3;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer{font:700 26px/1 Consolas,"Courier New",monospace;background:var(--panel2);padding:9px 16px;border-radius:10px;min-width:118px;text-align:center}
+.timer.warn{background:var(--red);color:#2A1210}
+.body{flex:1;display:grid;grid-template-columns:290px 1fr;min-height:0}
+.nav{background:#1F2227;border-right:1px solid #3A404B;padding:18px;overflow:auto}
+.nav h3{margin:16px 0 8px;font-size:14px;font-weight:700;color:var(--mute)}
+.nav h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.grid button{height:40px;border-radius:8px;background:var(--panel2);font-weight:700;position:relative}
+.grid button.done{background:var(--tealdk);color:#fff}
+.grid button.cur{outline:2.5px solid var(--gold);outline-offset:1px}
+.grid button.flag::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.legend{margin-top:18px;font-size:13px;color:var(--mute);display:grid;gap:6px}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.main{overflow:auto;padding:clamp(18px,3vw,40px) clamp(18px,4vw,64px);display:flex;flex-direction:column}
+.qwrap{max-width:920px;width:100%;margin:0 auto;flex:1}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qsec{font-size:22px;color:var(--teal)}
+.qhint{color:var(--mute);font-size:14px}
+.qbox{background:var(--panel);border:1.5px solid var(--teal);border-radius:16px;padding:24px 26px;font-size:clamp(18px,1.6vw,21px);line-height:1.5}
+.qbox .n{font-weight:700;color:var(--teal);margin-right:6px}
+.opts{display:grid;gap:12px;margin-top:18px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1.5px solid #4B5260;border-radius:var(--r);padding:14px 18px;font-size:clamp(16px,1.35vw,18px);line-height:1.45;min-height:56px}
+.opt:hover{border-color:#7C8594}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-weight:700}
+.opt.multi .k{border-radius:8px}
+.opt.sel{border-color:var(--teal);background:#24433F}
+.opt.sel .k{background:var(--teal);color:#13262A}
+.qfoot{display:flex;gap:12px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.qfoot .sp{flex:1}
+.flagbtn.on{background:var(--gold);color:#2B2410}
+.save{font-size:13px;color:var(--mute)}
+@media(max-width:820px){.body{grid-template-columns:1fr}.nav{display:none}.top .t{display:none}}
+
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(15,17,20,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.on{display:flex}
+.box{background:var(--panel);border:1.5px solid var(--teal);border-radius:16px;padding:28px;max-width:560px;width:100%}
+.box h2{font-size:30px;margin-bottom:10px}
+.box p{color:#DCE1E8}
+.box .row{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.box.alert{border-color:var(--red)}
+.box.alert h2{color:var(--red)}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tally div{background:var(--panel2);border-radius:10px;padding:12px;text-align:center}
+.tally b{display:block;font-size:26px;color:var(--teal)}
+#done{align-items:center;justify-content:center;padding:20px;text-align:center}
+#done h1{font-size:clamp(38px,6vw,64px);margin-bottom:14px}
+#done p{color:#DCE1E8;max-width:560px;margin:8px auto}
+.tick{width:92px;height:92px;margin:0 auto 20px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
+</style>
+</head>
+<body>
+
+<!-- ============ REGISTRATION ============ -->
+<section id="reg" class="screen on">
+ <div class="regwrap">
+  <div class="brand">
+   <img src="data:image/png;base64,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" alt="IPSC logo">
+   <div class="mid"><h1>IT Quiz</h1><p>IPSC IT Fest 2026 · Preliminary Round</p></div>
+   <img src="data:image/png;base64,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" alt="The Doon School logo">
+  </div>
+
+  <form class="card" id="regForm" autocomplete="off">
+   <h2>Your team</h2>
+   <label for="school">School</label>
+   <input type="text" id="school" maxlength="120" required>
+   <label for="m1">Team member 1</label>
+   <input type="text" id="m1" maxlength="80" required>
+   <label for="m2">Team member 2</label>
+   <input type="text" id="m2" maxlength="80" required>
+   <label for="code">Start code <span class="small">(the invigilator will announce it)</span></label>
+   <input type="text" id="code" maxlength="40" required autocapitalize="characters">
+   <p class="err" id="regErr"></p>
+   <button class="btn" id="startBtn" type="submit" style="width:100%">Start the quiz</button>
+   <p class="small" style="margin:12px 0 0">The quiz opens in full-screen mode and the one-hour timer starts straight away.</p>
+  </form>
+
+  <div class="card">
+   <h2>Rules</h2>
+   <div class="rules">
+    <div class="sec"><b>Section A: Boot Sequence</b> · Q1-15<p>Exactly one option is correct. 8 marks each. No negative marking.</p></div>
+    <div class="sec"><b>Section B: Fuzzy Logic</b> · Q16-30<p>Every option has some degree of correctness. Choose one. Best option 10, second best 7, third best 4, the incorrect one 0.</p></div>
+    <div class="sec"><b>Section C: Multithreading</b> · Q31-45<p>One, two, three or all four options may be correct. 12 marks per question, shared equally among its correct options. Each correct option you tick earns its share and each wrong option you tick loses the same amount, so a question can score below zero. Leaving a question blank scores zero.</p></div>
+    <div class="sec"><b>Time and conduct</b><p>60 minutes, 45 questions, maximum 450 marks. Ties are broken on Section C. No searching online, no other tabs or apps. Leaving full-screen or switching tabs is recorded and reported to the organisers. Answers submit automatically when time runs out.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="screen">
+ <div class="top">
+  <div class="t serif">IT Quiz</div>
+  <div class="team" id="teamLine"></div>
+  <div class="save" id="saveState"></div>
+  <div class="timer" id="timer" aria-live="off">60:00</div>
+  <button class="btn" id="openSubmit" type="button">Submit</button>
+ </div>
+ <div class="body">
+  <nav class="nav" id="nav" aria-label="Questions"></nav>
+  <div class="main">
+   <div class="qwrap noselect" id="qwrap">
+    <div class="qhead"><h2 class="qsec" id="qsec"></h2><span class="qhint" id="qhint"></span></div>
+    <div class="qbox" id="qbox"></div>
+    <div class="opts" id="opts"></div>
+    <div class="qfoot">
+     <button class="ghost" id="prev" type="button">Previous</button>
+     <button class="ghost flagbtn" id="flag" type="button">Flag for review</button>
+     <button class="ghost" id="clear" type="button">Clear answer</button>
+     <span class="sp"></span>
+     <button class="btn" id="next" type="button">Next</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DONE ============ -->
+<section id="done" class="screen">
+ <div>
+  <div class="tick"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#13262A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h1 id="doneTitle">Submitted</h1>
+  <p id="doneMsg">Your answers have reached the organisers. Thank you for taking part, and please wait for the invigilator's instructions.</p>
+  <p class="err" id="doneErr"></p>
+  <button class="btn" id="retry" type="button" style="display:none;margin-top:10px">Try sending again</button>
+ </div>
+</section>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="ov" id="fsOv" role="dialog" aria-modal="true">
+ <div class="box alert">
+  <h2>Return to full screen</h2>
+  <p>You have left full-screen mode. This has been recorded and will be reported to the organisers. The timer is still running.</p>
+  <div class="row"><button class="btn" id="fsBack" type="button">Back to the quiz</button></div>
+ </div>
+</div>
+
+<div class="ov" id="subOv" role="dialog" aria-modal="true">
+ <div class="box">
+  <h2>Submit your answers?</h2>
+  <p>Once you submit, you cannot change any answer.</p>
+  <div class="tally" id="tally"></div>
+  <p class="small" id="tallyNote"></p>
+  <div class="row"><button class="ghost" id="keep" type="button">Keep working</button><button class="btn" id="doSubmit" type="button">Submit now</button></div>
+ </div>
+</div>
+
+<script>
+{
+const QS = {"A": [["In 1947, engineers working on the Harvard Mark II computer found a moth stuck inside it and taped it into their logbook as the first actual \"bug\". Which computing pioneer, who also helped create the COBOL language, made this story famous?", ["Ada Lovelace", "Margaret Hamilton", "Grace Hopper", "Katherine Johnson"]], ["In 2019, Google announced that Kotlin was its preferred language for building Android apps. Which company created Kotlin?", ["Google", "Oracle", "JetBrains", "Microsoft"]], ["Computers store numbers in binary, using only the digits 0 and 1. What is the binary number 110101 in decimal?", ["45", "51", "53", "106"]], ["First released in Japan in 1994, the PlayStation went on to become one of the best-selling families of game consoles of all time. Which company makes it?", ["Nintendo", "Sega", "Toshiba", "Sony"]], ["Founded in 1968 as part of one of India's oldest business groups, this company is now India's largest IT services firm by revenue. Name it.", ["Infosys", "Tata Consultancy Services", "Wipro", "HCLTech"]], ["A pen drive holds 1.5 GB. Each song you want to copy onto it is 3 MB. Taking 1 GB as 1,000 MB, about how many songs will fit?", ["50", "450", "500", "5,000"]], ["Wikipedia, the free online encyclopedia that anyone can edit, was launched in January 2001. Who co-founded it with Larry Sanger?", ["Jimmy Wales", "Jack Dorsey", "Reid Hoffman", "Sundar Pichai"]], ["The official mascot of the Linux operating system is a cheerful, well-fed penguin. What is its name?", ["Pingu", "Gnu", "Tux", "Pengo"]], ["Web colours and memory addresses are often written in hexadecimal (base 16), where the letters A to F stand for 10 to 15. What is the hexadecimal number 2F in decimal?", ["32", "47", "45", "215"]], ["Born in Hyderabad, this executive joined Adobe in 1998 and became its CEO in 2007, leading the company's shift from boxed software to cloud subscriptions such as Creative Cloud. Who is he?", ["Arvind Krishna", "Shantanu Narayen", "Parag Agrawal", "Nikesh Arora"]], ["Created at MIT in 1966, ELIZA was one of the first chatbots. Its most famous script made it imitate one kind of professional, mostly by turning the user's own words back into questions. Which one?", ["A teacher", "A lawyer", "A librarian", "A psychotherapist"]], ["Your internet plan promises a speed of 80 Mbps (megabits per second). At most, how many megabytes (MB) of data can it download each second?", ["10 MB", "8 MB", "80 MB", "640 MB"]], ["Denied access to a Cray supercomputer in the late 1980s, India decided to build its own. The result was PARAM 8000, unveiled in 1991 as the country's first supercomputer. Which organisation built it?", ["ISRO", "DRDO", "BARC", "C-DAC"]], ["A Full HD screen is 1,920 pixels wide and 1,080 pixels tall. Roughly how many pixels does it have in total?", ["About 3,000", "About 200,000", "About 20 million", "About 2 million"]], ["Gordon Moore, one of the pioneers of the chip industry, observed that the number of transistors that fit on a chip keeps doubling at a steady rate. In its well-known 1975 form, Moore's Law says the count doubles roughly every:", ["6 months", "2 years", "5 years", "10 years"]]], "B": [["Programmers spend much of their time fixing \"bugs\". What is a bug in software?", ["An error in a program", "A hidden microphone used for spying", "An error or flaw in a program that makes it give wrong results or behave in ways it was not meant to", "A crash that stops a program from working"]], ["Search engines, maps apps and social media feeds all run on \"algorithms\". What is an algorithm?", ["A computer program", "A set of instructions", "A piece of computer hardware", "A finite, step-by-step set of instructions for solving a problem or carrying out a task"]], ["Messaging apps such as WhatsApp say your chats are protected by \"end-to-end encryption\". What is encryption?", ["Protecting files with a password", "Converting data into a secret code", "Compressing files so that they take up less space", "Scrambling data with a key so that only someone who has the right key can turn it back into readable form"]], ["Internet plans are advertised with figures such as \"100 Mbps\", which describe the connection's bandwidth. What is bandwidth?", ["How much storage your phone has", "The maximum amount of data that a connection can carry in a given amount of time", "The total amount of data you are allowed to use each month", "How fast your internet is"]], ["What is \"open-source\" software?", ["Software that is free to download", "Software that runs without an internet connection", "Software whose source code is made publicly available, so anyone can study, change and share it", "Software whose source code can be viewed by the public"]], ["A phone advertised with a \"50-megapixel camera\" takes pictures made of about 50 million pixels. What is a pixel?", ["A unit used to measure the size of a screen", "A type of camera lens", "A tiny dot on a screen", "The smallest single point of colour that makes up a digital image or display"]], ["Websites often ask you to \"accept cookies\". What is a cookie in web browsing?", ["A small file that a website stores in your browser to remember information about you, such as your login or preferences", "A small piece of data saved by a website", "A type of computer virus that spreads through websites", "A temporary copy of a website's images that the browser keeps to load pages faster"]], ["Your school keeps every student's marks, house and contact details in a database. What is a database?", ["A collection of data", "An organised collection of data, stored so that it can be easily searched, updated and managed", "A backup copy of a computer's hard disk", "A spreadsheet"]], ["What is \"cloud computing\"?", ["Using computing services such as storage, servers and software over the internet, on demand, instead of on your own machine", "Using supercomputers to forecast the weather", "Visiting websites through a web browser", "Storing your files online"]], ["Before signing up on many websites, you must click every square that shows a traffic light. This test is called a CAPTCHA. What is its main purpose?", ["To make the page load faster", "To confirm your identity before you log in", "To stop automated programs from creating spam accounts", "To tell human users apart from automated bots"]], ["Your phone often asks you to install a security \"patch\" or software update. What is a patch?", ["A new version of an app released under a different name", "A piece of code released to fix bugs, close security holes or improve software that is already installed", "A sticker placed over a laptop's webcam for privacy", "A fix for a problem in a program"]], ["Almost every home with broadband has a router. What does a router do?", ["It directs data between networks, such as between the devices in your home and the internet", "It gives you Wi-Fi", "It is the cable that connects a computer to the internet", "It plans the shortest driving route between two places"]], ["Programs written in languages such as C must be run through a compiler before the computer can use them. What is a compiler?", ["A program that finds the errors in your code", "A program that compresses files into a ZIP archive", "A program that translates code", "A program that translates code written in a high-level language into machine code that the processor can run"]], ["Many phones and laptops now offer biometric authentication. What is biometric authentication?", ["Measuring your heart rate with a smartwatch", "Using a password that is very hard to guess", "Unlocking your phone with your fingerprint", "Confirming a person's identity using unique physical features, such as fingerprints, face or iris"]], ["Weather apps, maps and payment buttons on websites often get their data through an API. What is an API?", ["A type of computer chip", "A website's database", "A set of rules that lets one piece of software request data or services from another", "A way for two programs to talk to each other"]]], "C": [["Which of the following are operating systems?", ["Android", "Symbian", "Kubernetes", "HarmonyOS"]], ["Silicon Valley loves a garage story. Which of the following companies operated out of a garage in their early days?", ["Hewlett-Packard", "Apple", "Google", "Amazon"]], ["Which of the following binary numbers are equal to decimal 12?", ["1010", "1100", "0110", "1110"]], ["Which of the following devices are used for both input and output?", ["Webcam", "Touchscreen", "Plotter", "Modem"]], ["Which of the following web browsers are built on Google's open-source Chromium project?", ["Microsoft Edge", "Firefox", "Brave", "Safari"]], ["Which of the following programming languages were created at Apple?", ["Rust", "Dart", "Swift", "Ruby"]], ["Which of the following Indian companies are majority-owned, directly or through another company, by the American retailer Walmart?", ["Paytm", "Flipkart", "PhonePe", "Myntra"]], ["Which of the following are equal to exactly one byte?", ["8 bits", "16 bits", "2 nibbles", "1 nibble"]], ["Which of the following are open-source software?", ["VLC media player", "Microsoft Word", "Blender", "LibreOffice"]], ["Which of the following companies were founded or co-founded by people of Indian origin?", ["Sun Microsystems", "Hotmail", "Juniper Networks", "Freshworks"]], ["The National Payments Corporation of India (NPCI) runs much of India's digital payments system. Which of the following does NPCI operate?", ["BHIM", "Paytm", "RuPay", "IMPS"]], ["Which of the following spreadsheet programs were already available on personal computers in 1980?", ["VisiCalc", "Lotus 1-2-3", "Microsoft Excel", "Google Sheets"]], ["Which of the following are equal to decimal 16?", ["Binary 10000", "Hexadecimal 10", "Octal 20", "2 to the power 4"]], ["Which of the following Indian-born computer scientists have won the ACM Turing Award, often called the \"Nobel Prize of Computing\"?", ["Sam Pitroda", "Raj Reddy", "Vinod Dham", "Padmasree Warrior"]], ["Which of the following are search engines?", ["Bing", "Thunderbird", "DuckDuckGo", "Mozilla"]]]};
+const SECS = [["A","Boot Sequence"],["B","Fuzzy Logic"],["C","Multithreading"]];
+const HINT = {A:"Choose one option · 8 marks",B:"Choose the one best option · 10 / 7 / 4 / 0",C:"Tick every correct option · 12 marks · wrong ticks cost marks"};
+const L = "abcd", STORE = "ipscItQuiz2026v2";
+const N = QS.A.length, TOTAL = 3 * N;
+const $ = id => document.getElementById(id);
+
+let S = load();
+let offset = 0, tick = null, saving = false, dirty = false, finishing = false;
+
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)) || null; }catch(e){ return null; } }
+function persist(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+function blank(){ return {A:Array(N).fill(null),B:Array(N).fill(null),C:Array.from({length:N},()=>[])}; }
+function newId(){ const a = new Uint8Array(9); crypto.getRandomValues(a); return "T" + Array.from(a, b => b.toString(16).padStart(2,"0")).join(""); }
+
+function show(id){ for (const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === id); }
+
+async function api(body){
+  if (!/^https:\/\//.test(API_URL)) throw new Error("The quiz server address has not been set up yet. Please tell the organisers.");
+  const r = await fetch(API_URL, {method:"POST", body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "Something went wrong.");
+  return j;
+}
+
+/* ---------- full screen and tab tracking ---------- */
+const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+function inFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function goFs(){
+  const el = document.documentElement;
+  try{
+    const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen());
+    if (p && p.catch) p.catch(() => {});
+  }catch(e){}
+}
+function fsChange(){
+  if (!S || !S.started || S.submitted || finishing) return;
+  if (!inFs() && fsOK){ S.fsExits++; persist(); dirty = true; $("fsOv").classList.add("on"); }
+  else $("fsOv").classList.remove("on");
+}
+document.addEventListener("fullscreenchange", fsChange);
+document.addEventListener("webkitfullscreenchange", fsChange);
+let leaving = false;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && !leaving && S && S.started && !S.submitted){ S.tabSwitches++; persist(); dirty = true; }
+});
+$("fsBack").addEventListener("click", () => { goFs(); if (!fsOK) $("fsOv").classList.remove("on"); });
+document.addEventListener("contextmenu", e => { if (S && S.started && !S.submitted) e.preventDefault(); });
+document.addEventListener("copy", e => { if (S && S.started && !S.submitted) e.preventDefault(); });
+window.addEventListener("beforeunload", e => {
+  leaving = true; setTimeout(() => { leaving = false; }, 1500);
+  if (S && S.started && !S.submitted){ e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------- registration ---------- */
+$("regForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const school = $("school").value.trim(), m1 = $("m1").value.trim(), m2 = $("m2").value.trim(), code = $("code").value.trim();
+  if (!school || !m1 || !m2 || !code){ $("regErr").textContent = "Please fill in every field."; return; }
+  goFs();
+  $("startBtn").disabled = true; $("regErr").textContent = "Starting…";
+  const draft = {id:newId(), school, m1, m2, answers:blank(), flags:[], cur:0, fsExits:0, tabSwitches:0, started:0, minutes:60, submitted:false};
+  try{
+    const r = await api({action:"start", id:draft.id, school, m1, m2, code});
+    draft.started = r.started; draft.minutes = r.minutes || 60;
+    offset = r.now - Date.now(); draft.offset = offset;
+    S = draft; persist();
+    $("regErr").textContent = "";
+    enterQuiz();
+  }catch(err){
+    $("regErr").textContent = err.message;
+    $("startBtn").disabled = false;
+    try{ if (inFs()) document.exitFullscreen(); }catch(e2){}
+  }
+});
+
+/* ---------- quiz ---------- */
+function flat(i){ const s = Math.floor(i / N); return {sec:SECS[s][0], name:SECS[s][1], k:i % N, q:QS[SECS[s][0]][i % N]}; }
+function answered(i){ const f = flat(i), a = S.answers[f.sec][f.k]; return f.sec === "C" ? a.length > 0 : a !== null; }
+
+function buildNav(){
+  let h = "";
+  SECS.forEach(([sec, name], s) => {
+    h += `<h3>Section ${sec}: ${name}</h3><div class="grid">`;
+    for (let k = 0; k < N; k++){ const i = s * N + k; h += `<button type="button" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`; }
+    h += "</div>";
+  });
+  h += `<div class="legend"><div><span style="background:var(--tealdk)"></span>Answered</div><div><span style="background:var(--panel2)"></span>Not answered</div><div><span style="background:var(--gold);border-radius:50%"></span>Flagged for review</div></div>`;
+  $("nav").innerHTML = h;
+  $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) go(+b.dataset.i); });
+}
+function paintNav(){
+  for (const b of $("nav").querySelectorAll("button[data-i]")){
+    const i = +b.dataset.i;
+    b.classList.toggle("done", answered(i));
+    b.classList.toggle("cur", i === S.cur);
+    b.classList.toggle("flag", S.flags.includes(i));
+  }
+}
+function render(){
+  const f = flat(S.cur), multi = f.sec === "C";
+  $("qsec").textContent = `Section ${f.sec}: ${f.name}`;
+  $("qhint").textContent = HINT[f.sec];
+  const box = $("qbox"); box.textContent = "";
+  const n = document.createElement("span"); n.className = "n"; n.textContent = `Q${S.cur + 1}.`;
+  box.append(n, document.createTextNode(f.q[0]));
+  const cur = S.answers[f.sec][f.k];
+  $("opts").innerHTML = f.q[1].map((o, j) => {
+    const sel = multi ? cur.includes(j) : cur === j;
+    return `<button type="button" class="opt${multi ? " multi" : ""}${sel ? " sel" : ""}" data-j="${j}" role="${multi ? "checkbox" : "radio"}" aria-checked="${sel}"><span class="k">${L[j]}</span><span class="txt"></span></button>`;
+  }).join("");
+  $("opts").querySelectorAll(".txt").forEach((t, j) => t.textContent = f.q[1][j]);
+  $("prev").disabled = S.cur === 0;
+  $("next").textContent = S.cur === TOTAL - 1 ? "Review and submit" : "Next";
+  $("flag").classList.toggle("on", S.flags.includes(S.cur));
+  $("flag").textContent = S.flags.includes(S.cur) ? "Flagged" : "Flag for review";
+  paintNav();
+}
+function go(i){ S.cur = Math.max(0, Math.min(TOTAL - 1, i)); persist(); render(); $("qwrap").parentElement.scrollTop = 0; }
+
+$("opts").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || S.submitted) return;
+  const j = +b.dataset.j, f = flat(S.cur);
+  if (f.sec === "C"){ const a = S.answers.C[f.k]; const p = a.indexOf(j); if (p >= 0) a.splice(p, 1); else a.push(j); a.sort(); }
+  else S.answers[f.sec][f.k] = S.answers[f.sec][f.k] === j ? null : j;
+  dirty = true; persist(); render();
+});
+$("prev").addEventListener("click", () => go(S.cur - 1));
+$("next").addEventListener("click", () => S.cur === TOTAL - 1 ? openSubmit() : go(S.cur + 1));
+$("clear").addEventListener("click", () => { const f = flat(S.cur); S.answers[f.sec][f.k] = f.sec === "C" ? [] : null; dirty = true; persist(); render(); });
+$("flag").addEventListener("click", () => { const p = S.flags.indexOf(S.cur); if (p >= 0) S.flags.splice(p, 1); else S.flags.push(S.cur); persist(); render(); });
+document.addEventListener("keydown", e => {
+  if (!S || !S.started || S.submitted || $("subOv").classList.contains("on")) return;
+  if (!$("quiz").classList.contains("on") || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") go(S.cur + 1);
+  else if (e.key === "ArrowLeft") go(S.cur - 1);
+  else { const j = "abcd".indexOf(e.key.toLowerCase()); if (j >= 0){ const b = $("opts").querySelector(`[data-j="${j}"]`); if (b) b.click(); } }
+});
+
+/* ---------- timer and autosave ---------- */
+function remaining(){ return S.started + S.minutes * 60000 - (Date.now() + offset); }
+function paintTimer(){
+  const ms = Math.max(0, remaining()), t = Math.ceil(ms / 1000);
+  $("timer").textContent = `${String(Math.floor(t / 60)).padStart(2,"0")}:${String(t % 60).padStart(2,"0")}`;
+  $("timer").classList.toggle("warn", t <= 300);
+  if (ms <= 0 && !finishing) finish(true);
+}
+async function autosave(){
+  if (!dirty || saving || finishing || S.submitted) return;
+  saving = true; dirty = false; $("saveState").textContent = "Saving…";
+  try{ await api({action:"save", id:S.id, answers:S.answers, fsExits:S.fsExits, tabSwitches:S.tabSwitches}); $("saveState").textContent = "Saved"; }
+  catch(e){ dirty = true; $("saveState").textContent = "Not saved yet, will retry"; }
+  saving = false;
+}
+
+function enterQuiz(){
+  offset = S.offset || 0;
+  $("teamLine").textContent = `${S.school} · ${S.m1} and ${S.m2}`;
+  if (!$("nav").firstChild) buildNav();
+  show("quiz"); render();
+  clearInterval(tick); tick = setInterval(paintTimer, 500); paintTimer();
+  setInterval(autosave, 40000);
+  if (fsOK && !inFs()) $("fsOv").classList.add("on");
+}
+
+/* ---------- submit ---------- */
+function openSubmit(){
+  const c = s => { let n = 0; for (let k = 0; k < N; k++) if (answered(s * N + k)) n++; return n; };
+  $("tally").innerHTML = SECS.map(([sec], s) => `<div><b>${c(s)}/${N}</b>Section ${sec}</div>`).join("");
+  const left = TOTAL - c(0) - c(1) - c(2);
+  $("tallyNote").textContent = (left ? `${left} question${left > 1 ? "s" : ""} unanswered. ` : "") + (S.flags.length ? `${S.flags.length} flagged for review.` : "");
+  $("subOv").classList.add("on");
+}
+$("openSubmit").addEventListener("click", openSubmit);
+$("keep").addEventListener("click", () => $("subOv").classList.remove("on"));
+$("doSubmit").addEventListener("click", () => finish(false));
+
+async function finish(timeUp){
+  finishing = true;
+  clearInterval(tick);
+  $("subOv").classList.remove("on"); $("fsOv").classList.remove("on");
+  $("doneTitle").textContent = timeUp ? "Time is up" : "Sending…";
+  $("doneMsg").textContent = "Sending your answers to the organisers. Please do not close this page.";
+  $("doneErr").textContent = ""; $("retry").style.display = "none";
+  show("done");
+  try{
+    await api({action:"submit", id:S.id, answers:S.answers, fsExits:S.fsExits, tabSwitches:S.tabSwitches});
+    S.submitted = true; persist();
+    $("doneTitle").textContent = timeUp ? "Time is up" : "Submitted";
+    $("doneMsg").textContent = "Your answers have reached the organisers. Thank you for taking part, and please wait for the invigilator's instructions.";
+    try{ if (inFs()) document.exitFullscreen(); }catch(e){}
+  }catch(err){
+    $("doneTitle").textContent = "Not sent yet";
+    $("doneMsg").textContent = "Your answers are safe on this computer, but they have not reached the organisers. Check the internet connection and try again, or call the invigilator.";
+    $("doneErr").textContent = err.message;
+    $("retry").style.display = "inline-block";
+  }
+}
+$("retry").addEventListener("click", () => finish(remaining() <= 0));
+
+/* ---------- resume after a reload ---------- */
+if (S && S.id && S.started){
+  if (S.submitted){ show("done"); }
+  else if (remaining() <= 0){ finish(true); }
+  else { enterQuiz(); }
+}
+}
+</script>
+</body>
+</html>
